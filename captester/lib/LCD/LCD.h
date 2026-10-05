@@ -6,7 +6,7 @@
 
 class LCD{
     public:
-        LCD(uint8_t mcpResetPin=-1, uint8_t mcpAddress=0x20);
+        LCD(uint8_t mcpResetPin=-1, uint8_t mcpAddress=0x27); // CHANGED: 0x20 to 0x27
         ~LCD();
 
         void begin();

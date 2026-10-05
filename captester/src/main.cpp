@@ -1,15 +1,15 @@
 #include <Arduino.h>
 #include <LCD.h>
 
-#define USER_LED_PIN  9 
+#define USER_LED_PIN  9 // Pin correct
 
-#define SW2_PIN       4
-#define SW1_PIN       3
+#define SW2_PIN       4 // Pin correct
+#define SW1_PIN       3 // Pin correct
 
-#define OSC_IN_PIN    2
-#define RANGE_SEL_PIN 7
+#define OSC_IN_PIN    2 // Pin correct
+#define RANGE_SEL_PIN 7 // Pin correct
 
-#define MCP_RESET_PIN 8
+#define MCP_RESET_PIN 8 // Pin correct
 
 LCD lcd(MCP_RESET_PIN);
 
@@ -34,17 +34,17 @@ int startupCounter = 10;
 // set oscillator range
 void setRange(Range_t r){
   range = r;
-  switch (range){
+  switch (range){ // Might need to change this since some resistor pairs are different
     case noCap:{
       digitalWrite(RANGE_SEL_PIN, LOW);
     } break;
 
     case range_nF:{
-      digitalWrite(RANGE_SEL_PIN, LOW);
+      digitalWrite(RANGE_SEL_PIN, HIGH); // CHANGED: LOW to HIGH
     } break;
 
     case range_uF:{
-      digitalWrite(RANGE_SEL_PIN, HIGH);
+      digitalWrite(RANGE_SEL_PIN, LOW); // CHANGED: HIGH to LOW
     } break;
     
     case outOfRange:{
@@ -72,7 +72,7 @@ float compute_c(){
     switch (range){
       case noCap:{
         if(c > 1) setRange(range_nF);
-      }
+      } break; // Might need a break; 
 
       case range_nF:{
         if(c < 1) setRange(noCap);
@@ -235,7 +235,7 @@ void loop() {
     }
     if(range == range_uF){
       sprintf(msg, "%d.%d uF", val1, val2);
-    }
+    } // Might need to add the outOfRange and noCap cases
     lcd.clear();
     lcd.write(msg, 0, 0);
   }

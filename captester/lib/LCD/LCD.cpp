@@ -7,7 +7,7 @@
 
 #define CMD_CLEAR       0x01
 #define CMD_HOME        0x02
-#define CMD_ENTRY_MODE  0x04
+#define CMD_ENTRY_MODE  0x04 // Might be incorrect
 #define CMD_CONTROL     0x08
 #define CMD_SHIFT       0x10
 #define CMD_FUNCTION    0x20
@@ -31,7 +31,7 @@ void LCD::begin(){
 
     // display setup
     pinMode(this->_mcpResetPin, OUTPUT);
-    digitalWrite(this->_mcpResetPin, LOW);
+    digitalWrite(this->_mcpResetPin, LOW); // Might need to change this since some MCPs are active high
     delay(100);
     
     // start I2C com. with IO expander
@@ -135,7 +135,7 @@ void LCD::command(uint8_t cmd){
     this->_mcp.writeGPIOA(cmd);
     this->E();
     this->E(false);
-    if((cmd | 0x01) == (CMD_HOME | 0x01)) delay(1);
+    if((cmd | 0x01) == (CMD_HOME | 0x01)) delay(1); // Might need to change this
 }
 
 void LCD::data(uint8_t c){
