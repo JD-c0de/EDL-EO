@@ -1,17 +1,17 @@
 #include "LCD.h"
 
-#define RnW_PIN         9
-#define RS_PIN          10
-#define BACKLIGHT_PIN   11
-#define E_PIN           12
+#define RnW_PIN         9 // B1, CORRECT
+#define RS_PIN          10 // B2, CORRECT
+#define BACKLIGHT_PIN   11 // B3, CORRECT
+#define E_PIN           8 // B4, INCORRECT; CHANGED: 12 to 8
 
-#define CMD_CLEAR       0x01
-#define CMD_HOME        0x02
-#define CMD_ENTRY_MODE  0x04 // Might be incorrect
-#define CMD_CONTROL     0x08
-#define CMD_SHIFT       0x10
-#define CMD_FUNCTION    0x20
-#define CMD_SET_DDRAM   0x80
+#define CMD_CLEAR       0x01 // CORRECT
+#define CMD_HOME        0x02 // CORRECT
+#define CMD_ENTRY_MODE  0x04 // CORRECT
+#define CMD_CONTROL     0x08 // CORRECT
+#define CMD_SHIFT       0x10 // CORRECT
+#define CMD_FUNCTION    0x20 // CORRECT
+#define CMD_SET_DDRAM   0x80 // CORRECT
 
 LCD::LCD(uint8_t mcpResetPin, uint8_t mcpAddress){
     this->_mcpAddress = mcpAddress;
@@ -52,6 +52,7 @@ void LCD::begin(){
 }
 
 void LCD::write(const char * text){
+    Serial.print("text length: ");
     Serial.println(strlen(text));
     for(uint8_t i=0; i<strlen(text); i++){
         this->data(text[i]);

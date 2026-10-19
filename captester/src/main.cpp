@@ -58,6 +58,7 @@ void setRange(Range_t r){
 
 // function to compute the capacity from the oscillation period
 float compute_c(){
+  Serial.print("Osc period: ");
   Serial.println(oscPeriod);
   float c = 1.443*oscPeriod;
 
@@ -72,7 +73,7 @@ float compute_c(){
     switch (range){
       case noCap:{
         if(c > 1) setRange(range_nF);
-      } break; // Might need a break; 
+      } //break; // Might need a break; 
 
       case range_nF:{
         if(c < 1) setRange(noCap);
@@ -207,9 +208,9 @@ void setup() {
       Serial.println(c);
     }
     EIFR = bit(INTF0);
-    attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING);
+    // attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING); // CHANGED: Redundant code
     interrupts();
-    oscOff = false;
+    //oscOff = false; // CHANGED: Commented out; interrupt needs to set this to false, not in setup
     delay(1000);
   }
 
@@ -229,13 +230,13 @@ void loop() {
 
     char msg[16];
     uint16_t val1 = floor(c);
-    uint16_t val2 = ((uint16_t)floor(c*10)) % 10;
+    uint16_t val2 = ((uint16_t)floor(c*10)) % 10; // Could change the floor() to round() for more accuracy
     if(range == range_nF){
       sprintf(msg, "%d.%d nF", val1, val2);
     }
     if(range == range_uF){
       sprintf(msg, "%d.%d uF", val1, val2);
-    } // Might need to add the outOfRange and noCap cases
+    }
     lcd.clear();
     lcd.write(msg, 0, 0);
   }
