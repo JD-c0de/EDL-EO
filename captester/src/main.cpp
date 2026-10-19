@@ -208,7 +208,7 @@ void setup() {
       Serial.println(c);
     }
     EIFR = bit(INTF0);
-    // attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING); // CHANGED: Redundant code
+    attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING);
     interrupts();
     //oscOff = false; // CHANGED: Commented out; interrupt needs to set this to false, not in setup
     delay(1000);
@@ -250,7 +250,7 @@ void loop() {
       lcd.write(msg, 0, 0);
 
       // let's try again
-      delay(1000);
+      delay(1000); // Might need to change to non blocking delay for SW_2
       EIFR = bit(INTF0);
       attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING);
       interrupts();
@@ -260,6 +260,6 @@ void loop() {
   if(digitalRead(SW2_PIN) == LOW){
     if(lcd.getBacklight()) lcd.setBacklight(false);
     else lcd.setBacklight(true);
-    delay(500);
+    delay(500); // Might need to change to non blocking delay for SW_2
   }
 }
