@@ -230,7 +230,7 @@ void loop() {
 
     char msg[16];
     uint16_t val1 = floor(c);
-    uint16_t val2 = ((uint16_t)floor(c*10)) % 10; // Could change the floor() to round() for more accuracy
+    uint16_t val2 = ((uint16_t)round(c*10)) % 10; // Could change the floor() to round() for more accuracy
     if(range == range_nF){
       sprintf(msg, "%d.%d nF", val1, val2);
     }
