@@ -208,9 +208,9 @@ void setup() {
       Serial.println(c);
     }
     EIFR = bit(INTF0);
-    attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING);
+    oscOff = false;
+    attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING); 
     interrupts();
-    //oscOff = false; // CHANGED: Commented out; interrupt needs to set this to false, not in setup
     delay(1000);
   }
 
