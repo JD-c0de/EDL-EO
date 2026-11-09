@@ -30,6 +30,11 @@ volatile bool oscOff = false;
 unsigned long updatePeriod = 1000;
 unsigned long prevUpdate;
 int startupCounter = 10;
+bool oscRestartPending = false;
+unsigned long oscRestartStarted;
+bool sw2LastReading;
+bool sw2StableState;
+unsigned long sw2LastChange;
 
 // set oscillator range
 void setRange(Range_t r){
@@ -178,6 +183,9 @@ void setup() {
   // IO setup
   pinMode(SW1_PIN, INPUT);
   pinMode(SW2_PIN, INPUT);
+  sw2LastReading = digitalRead(SW2_PIN);
+  sw2StableState = sw2LastReading;
+  sw2LastChange = millis();
   pinMode(USER_LED_PIN, OUTPUT);
   digitalWrite(USER_LED_PIN, HIGH);
 
@@ -220,46 +228,64 @@ void setup() {
 }
 
 void loop() {
-  // update display every "updatePeriod" ms
+  // CHANGED: made code non-blocking to fix LCD Backlight toggle
   unsigned long now = millis();
-  if(now > prevUpdate + updatePeriod){
+
+  bool sw2Reading = digitalRead(SW2_PIN);
+  if(sw2Reading != sw2LastReading){
+    sw2LastReading = sw2Reading;
+    sw2LastChange = now;
+  }
+  if(now - sw2LastChange >= 30 && sw2Reading != sw2StableState){
+    sw2StableState = sw2Reading;
+    if(sw2StableState == LOW){
+      lcd.setBacklight(!lcd.getBacklight());
+    }
+  }
+
+  // update display every "updatePeriod" ms
+  if(!oscRestartPending && now - prevUpdate >= updatePeriod){
     prevUpdate = now;
 
     float c = compute_c();
     serialPrintC(c);
 
     char msg[16];
+    char accMsg[16];
     uint16_t val1 = floor(c);
     uint16_t val2 = ((uint16_t)round(c*10)) % 10; // Could change the floor() to round() for more accuracy
     if(range == range_nF){
       sprintf(msg, "%d.%d nF", val1, val2);
+      sprintf(accMsg, "acc:+-57.7 pF");
     }
     if(range == range_uF){
       sprintf(msg, "%d.%d uF", val1, val2);
+      sprintf(accMsg, "acc:+-6.45 nF");
     }
     lcd.clear();
-    lcd.write(msg, 0, 0);
+    lcd.write(msg, 0, 0); // Write capacitor value message
+    lcd.write(accMsg, 1, 0); // CHANGED: Add accuracy message
   }
 
   // oscillator interrupts turned of because when no cap is present, osc freq. is to high
+  // CHANGED: made code non-blocking to fix LCD Backlight toggle
   if(oscOff){
-      oscOff = false;
-      Serial.println("osc off");
-      char msg[] = "Insert capacitor";
-      lcd.clear();
-      lcd.write(msg, 0, 0);
+    oscOff = false;
+    Serial.println("osc off");
+    char msg[] = "Insert capacitor";
+    lcd.clear();
+    lcd.write(msg, 0, 0);
 
-      // let's try again
-      delay(1000); // Might need to change to non blocking delay for SW_2
-      EIFR = bit(INTF0);
-      attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING);
-      interrupts();
-      prevOscInt = micros()-100;
+    // let's try again
+    oscRestartPending = true;
+    oscRestartStarted = now;
   }
 
-  if(digitalRead(SW2_PIN) == LOW){
-    if(lcd.getBacklight()) lcd.setBacklight(false);
-    else lcd.setBacklight(true);
-    delay(500); // Might need to change to non blocking delay for SW_2
+  if(oscRestartPending && now - oscRestartStarted >= 1000){
+    EIFR = bit(INTF0);
+    prevOscInt = micros() - 100;
+    attachInterrupt(digitalPinToInterrupt(OSC_IN_PIN), &osc_int, RISING);
+    interrupts();
+    oscRestartPending = false;
   }
 }
